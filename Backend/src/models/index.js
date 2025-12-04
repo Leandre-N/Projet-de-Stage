@@ -3,47 +3,64 @@ const sequelize = require('../config/database');
 const User = require('./user');
 const Member = require('./member');
 const Family = require('./family');
-const FamilyMember = require('./familyMember');
 const Treatment = require('./treatment');
 const Reminder = require('./reminder');
 const History = require('./history');
 const Invitation = require('./invitation');
+const FamilyMember = require('./familyMember');
 
-// Associations avec cascade
 
-// Family ↔ FamilyMember
-Family.hasMany(FamilyMember, { foreignKey: 'family_id', onDelete: 'CASCADE' });
-FamilyMember.belongsTo(Family, { foreignKey: 'family_id', onDelete: 'CASCADE' });
+User.hasMany(Family, { foreignKey: 'created_by', as: 'families' });
 
-// Member ↔ FamilyMember
-Member.hasMany(FamilyMember, { foreignKey: 'member_id', onDelete: 'CASCADE' });
-FamilyMember.belongsTo(Member, { foreignKey: 'member_id', onDelete: 'CASCADE' });
+Family.belongsTo(User, { foreignKey: 'created_by', as: 'creator' });
 
-// Family ↔ Treatment
-Family.hasMany(Treatment, { foreignKey: 'family_id', onDelete: 'CASCADE' });
-Treatment.belongsTo(Family, { foreignKey: 'family_id', onDelete: 'CASCADE' });
+Family.hasMany(Member, { foreignKey: 'family_id', as: 'members' });
 
-// Member ↔ Treatment
-Member.hasMany(Treatment, { foreignKey: 'member_id', onDelete: 'CASCADE' });
-Treatment.belongsTo(Member, { foreignKey: 'member_id', onDelete: 'CASCADE' });
 
-// Treatment ↔ Reminder
-Treatment.hasMany(Reminder, { foreignKey: 'treatment_id', onDelete: 'CASCADE' });
-Reminder.belongsTo(Treatment, { foreignKey: 'treatment_id', onDelete: 'CASCADE' });
+Member.belongsTo(Family, { foreignKey: 'family_id', as: 'family' });
 
-// Reminder ↔ History
-Reminder.hasOne(History, { foreignKey: 'reminder_id', onDelete: 'CASCADE' });
-History.belongsTo(Reminder, { foreignKey: 'reminder_id', onDelete: 'CASCADE' });
 
-// Family ↔ Invitation
-Family.hasMany(Invitation, { foreignKey: 'family_id', onDelete: 'CASCADE' });
-Invitation.belongsTo(Family, { foreignKey: 'family_id', onDelete: 'CASCADE' });
+User.hasOne(Member, { foreignKey: 'user_id', as: 'memberProfile' });
 
-// User ↔ Invitation
-User.hasMany(Invitation, { foreignKey: 'sender_id', as: 'sent_invitations', onDelete: 'CASCADE' });
-Invitation.belongsTo(User, { foreignKey: 'sender_id', as: 'sender', onDelete: 'CASCADE' });
+Member.belongsTo(User, { foreignKey: 'user_id', as: 'account' });
 
-User.hasMany(Invitation, { foreignKey: 'receiver_id', as: 'received_invitations', onDelete: 'CASCADE' });
-Invitation.belongsTo(User, { foreignKey: 'receiver_id', as: 'receiver', onDelete: 'CASCADE' });
+Family.hasMany(Treatment, { foreignKey: 'family_id', as: 'treatments' });
 
-module.exports = { sequelize, User, Member, Family, FamilyMember, Treatment, Reminder, History, Invitation };
+Treatment.belongsTo(Family, { foreignKey: 'family_id', as: 'family' });
+
+
+Member.hasMany(Treatment, { foreignKey: 'member_id', as: 'treatments' });
+
+Treatment.belongsTo(Member, { foreignKey: 'member_id', as: 'member' });
+
+
+Treatment.hasMany(Reminder, { foreignKey: 'treatment_id', as: 'reminders' });
+
+
+Reminder.belongsTo(Treatment, { foreignKey: 'treatment_id', as: 'treatment' });
+
+Reminder.hasOne(History, { foreignKey: 'reminder_id', as: 'history' });
+
+
+History.belongsTo(Reminder, { foreignKey: 'reminder_id', as: 'reminder' });
+
+Family.hasMany(Invitation, { foreignKey: 'family_id', as: 'invitations' });
+
+
+Invitation.belongsTo(Family, { foreignKey: 'family_id', as: 'family' });
+
+Family.hasMany(FamilyMember, { foreignKey: 'family_id', as: 'familyMembers' });
+FamilyMember.belongsTo(Family, { foreignKey: 'family_id', as: 'family' })
+
+Member.hasMany(FamilyMember, { foreignKey: 'member_id', as: 'familyMemberships' });
+FamilyMember.belongsTo(Member, { foreignKey: 'member_id', as: 'member' });
+
+module.exports = {
+  User,
+  Family,
+  Member,
+  Treatment,
+  Reminder,
+  History,
+  Invitation
+};

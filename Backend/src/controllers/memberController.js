@@ -1,19 +1,34 @@
 const Member = require('../models/member');
+const User = require('../models/user');
 
-// Créer un membre
+
 const createMember = async (req, res) => {
   try {
-    const { firstname, lastname, birthdate, user_id } = req.body;
+    const { firstname, lastname, birthdate, user_id, family_id } = req.body;
 
-    if (!firstname || !lastname) {
-      return res.status(400).json({ message: "firstname et lastname sont obligatoires." });
+    if (!firstname || !lastname || !birthdate) {
+      return res.status(400).json({ message: "Tous les champs sont obligatoires." });
     }
+
+    if (user_id) {
+      const user = await User.findByPk(user_id);
+      if (!user) {
+        return res.status(404).json({ message: "Utilisateur non trouvé." });
+      }
+
+      const existingMember = await Member.findOne({ where: { user_id } });
+      if (existingMember) {
+        return res.status(400).json({ message: "Ce user possède déjà un membre." });
+      }
+    }
+
 
     const newMember = await Member.create({
       firstname,
       lastname,
-      birthdate: birthdate || null,
-      user_id: user_id || null
+      birthdate,
+      user_id: user_id || null,
+      family_id: family_id || null,
     });
 
     res.status(201).json({
@@ -26,7 +41,7 @@ const createMember = async (req, res) => {
   }
 };
 
-// Récupérer tous les membres
+
 const getAllMembers = async (req, res) => {
   try {
     const members = await Member.findAll();
@@ -36,7 +51,7 @@ const getAllMembers = async (req, res) => {
   }
 };
 
-// Récupérer un membre par ID
+
 const getMemberById = async (req, res) => {
   try {
     const member = await Member.findByPk(req.params.id);
@@ -49,7 +64,7 @@ const getMemberById = async (req, res) => {
   }
 };
 
-// Mettre à jour un membre
+
 const updateMember = async (req, res) => {
   try {
     const member = await Member.findByPk(req.params.id);
@@ -57,9 +72,9 @@ const updateMember = async (req, res) => {
       return res.status(404).json({ message: "Membre non trouvé" });
     }
 
-    const { firstname, lastname, birthdate, user_id } = req.body;
+    const { firstname, lastname, birthdate } = req.body;
 
-    await member.update({ firstname, lastname, birthdate, user_id });
+    await member.update({ firstname, lastname, birthdate });
 
     res.json({
       message: "Membre mis à jour avec succès",
@@ -71,7 +86,7 @@ const updateMember = async (req, res) => {
   }
 };
 
-// Supprimer un membre
+
 const deleteMember = async (req, res) => {
   try {
     const member = await Member.findByPk(req.params.id);

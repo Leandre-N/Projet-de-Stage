@@ -1,7 +1,5 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database');
-const User = require('./user');
-const Family = require('./family');
 
 const Invitation = sequelize.define('invitation', {
   id: {
@@ -9,37 +7,25 @@ const Invitation = sequelize.define('invitation', {
     autoIncrement: true,
     primaryKey: true,
   },
-
   family_id: {
     type: DataTypes.INTEGER,
     allowNull: false,
   },
-
-  sender_id: {
-    type: DataTypes.INTEGER,
-    allowNull: false,
-  },
-
-  receiver_id: {
-    type: DataTypes.INTEGER,
-    allowNull: false,
-  },
-
-  token: {
+  email: {
     type: DataTypes.STRING,
     allowNull: false,
+    validate: { isEmail: true }
   },
 
   status: {
-    type: DataTypes.ENUM("pending", "accepted", "declined"),
+    type: DataTypes.ENUM("pending", "accepted", "expired"),
     defaultValue: "pending",
+    allowNull: false,
   },
-
   expires_at: {
     type: DataTypes.DATE,
     allowNull: false,
-  },
+  }
 });
-
 
 module.exports = Invitation;

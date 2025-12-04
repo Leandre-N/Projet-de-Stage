@@ -1,7 +1,5 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database');
-const User = require('./user');
-const Family = require('./family');
 
 const FamilyMember = sequelize.define('family_member', {
   id: {
@@ -30,7 +28,5 @@ const FamilyMember = sequelize.define('family_member', {
     defaultValue: false,
   },
 });
-
-
 
 module.exports = FamilyMember;

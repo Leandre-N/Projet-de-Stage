@@ -5,19 +5,20 @@ const createReminder = async (req, res) => {
   try {
     const { treatment_id, time, status } = req.body;
 
-    if (!treatment_id || !time || !status) {
-      return res.status(400).json({ message: "Tous les champs sont obligatoires." });
+    if (!treatment_id || !time) {
+      return res.status(400).json({ message: "tous les champs sont obligatoires." });
     }
 
     const treatment = await Treatment.findByPk(treatment_id);
     if (!treatment) {
-      return res.status(404).json({ message: "Traitement non trouvé" });
+      return res.status(404).json({ message: "Traitement non trouvé." });
     }
 
     const newReminder = await Reminder.create({
-       treatment_id,
-        time, 
-        status: status || 'pending' });
+      treatment_id,
+      time,
+      status: status || 'pending'
+    });
 
     res.status(201).json({
       message: "Rappel créé avec succès",
@@ -42,7 +43,7 @@ const getReminderById = async (req, res) => {
   try {
     const reminder = await Reminder.findByPk(req.params.id);
     if (!reminder) {
-      return res.status(404).json({ message: 'Rappel non trouvé' });
+      return res.status(404).json({ message: "Rappel non trouvé." });
     }
     res.json(reminder);
   } catch (error) {
@@ -54,11 +55,14 @@ const updateReminder = async (req, res) => {
   try {
     const reminder = await Reminder.findByPk(req.params.id);
     if (!reminder) {
-      return res.status(404).json({ message: 'Rappel non trouvé' });
+      return res.status(404).json({ message: "Rappel non trouvé." });
     }
 
-    await reminder.update(req.body);
-    res.json({ message :"Rappel mis à jour avec succès",
+    const fields = ["time", "status"];
+    await reminder.update(req.body, { fields });
+
+    res.json({
+      message: "Rappel mis à jour avec succès",
       reminder
     });
 
@@ -71,11 +75,11 @@ const deleteReminder = async (req, res) => {
   try {
     const reminder = await Reminder.findByPk(req.params.id);
     if (!reminder) {
-      return res.status(404).json({ message: 'Rappel non trouvé' });
+      return res.status(404).json({ message: "Rappel non trouvé." });
     }
 
     await reminder.destroy();
-    res.json({ message: 'Rappel supprimé' });
+    res.json({ message: "Rappel supprimé." });
 
   } catch (error) {
     res.status(500).json({ error: error.message });

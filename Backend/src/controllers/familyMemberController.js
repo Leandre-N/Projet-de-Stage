@@ -1,22 +1,36 @@
 const FamilyMember = require('../models/familyMember');
+const Family = require('../models/family');
+const Member = require('../models/member');
+
 
 const createFamilyMember = async (req, res) => {
   try {
     const { family_id, member_id, role, is_admin } = req.body;
 
-
-    if (!family_id || !member_id || !role) {
-      return res.status(400).json({ 
-        message: "tout les champs et role sont obligatoires." 
-      });
+    if (!family_id || !member_id) {
+      return res.status(400).json({ message: "Family_id et member_id sont obligatoires." });
     }
 
+    const family = await Family.findByPk(family_id);
+    if (!family) {
+      return res.status(404).json({ message: "Famille introuvable." });
+    }
+
+    const member = await Member.findByPk(member_id);
+    if (!member) {
+      return res.status(404).json({ message: "Membre introuvable." });
+    }
+
+    const existing = await FamilyMember.findOne({ where: { family_id, member_id } });
+    if (existing) {
+      return res.status(400).json({ message: "Ce membre fait déjà partie de cette famille." });
+    }
 
     const newFamilyMember = await FamilyMember.create({
       family_id,
       member_id,
-      role,
-      is_admin: is_admin || false 
+      role: role || "other",
+      is_admin: is_admin || false
     });
 
     res.status(201).json({
@@ -28,9 +42,6 @@ const createFamilyMember = async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 };
-
-module.exports = { createFamilyMember };
-
 
 
 const getAllFamilyMembers = async (req, res) => {

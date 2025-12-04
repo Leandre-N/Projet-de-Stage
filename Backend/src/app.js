@@ -18,8 +18,8 @@ app.use('/reminders', reminderRoute);
 const historyRoute = require('./routes/historyRoute');
 app.use('/histories', historyRoute); 
 
-const familyMemberRoute = require('./routes/familyMemberRoute');
-app.use('/familymembers', familyMemberRoute);
+const familyMemberRoutes = require('./routes/familyMemberRoute');
+app.use('/familyMembers',familyMemberRoutes);
 
 const familyRoute = require('./routes/familyRoute');
 app.use('/families', familyRoute);

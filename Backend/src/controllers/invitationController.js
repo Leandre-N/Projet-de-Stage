@@ -1,17 +1,14 @@
 const Invitation = require('../models/invitation');
 const Family = require('../models/family');
 
-
-
 const createInvitation = async (req, res) => {
   try {
     const { family_id, email, expires_at } = req.body;
 
     if (!family_id || !email) {
-      return res.status(400).json({ message: "tous les champ sont obligatoires." });
+      return res.status(400).json({ message: "Tous les champs sont obligatoires." });
     }
 
-    
     const family = await Family.findByPk(family_id);
     if (!family) {
       return res.status(404).json({ message: "Famille non trouvée." });
@@ -20,7 +17,6 @@ const createInvitation = async (req, res) => {
     const newInvitation = await Invitation.create({
       family_id,
       email,
-      token,
       status: 'PENDING',
       expires_at: expires_at || null
     });
